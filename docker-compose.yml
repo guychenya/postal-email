@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  postal:
+    image: ghcr.io/postalserver/postal:latest
+    container_name: postal
+    restart: unless-stopped
+    ports:
+      - "5000:5000"   # Web UI
+      - "2525:25"     # SMTP (alternative port)
+    environment:
+      - POSTAL_MYSQL_HOST=mysql
+      - POSTAL_MYSQL_DATABASE=postal
+      - POSTAL_MYSQL_USERNAME=postal
+      - POSTAL_MYSQL_PASSWORD=postal_password_change_me
+      - POSTAL_RABBITMQ_HOST=rabbitmq
+      - POSTAL_RABBITMQ_USERNAME=postal
+      - POSTAL_RABBITMQ_PASSWORD=postal_password_change_me
+      - POSTAL_WEB_HOSTNAME=mail.reliabotix.com
+    volumes:
+      - postal-data:/opt/postal/data
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  mysql:
+    image: mariadb:10.11
+    container_name: postal-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password_change_me
+      - MYSQL_DATABASE=postal
+      - MYSQL_USER=postal
+      - MYSQL_PASSWORD=postal_password_change_me
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: postal-rabbitmq
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_DEFAULT_USER=postal
+      - RABBITMQ_DEFAULT_PASS=postal_password_change_me
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  postal-data:
+  mysql-data:
+  rabbitmq-data:
